@@ -44,6 +44,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.material3)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
@@ -53,4 +54,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     //para los iconos
     implementation("androidx.compose.material:material-icons-extended")
+    //para el mapa
+    implementation(libs.google.play.services.maps)
+    implementation(libs.google.maps.compose)
 }

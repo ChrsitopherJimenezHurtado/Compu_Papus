@@ -86,7 +86,10 @@ fun InicioSesionScreen() {
                         focusedBorderColor = colorResource(R.color.trazo_tarjeta),
                         unfocusedBorderColor = colorResource(R.color.trazo_tarjeta),
                         focusedContainerColor = colorResource(R.color.relleno),
-                        unfocusedContainerColor = colorResource(R.color.relleno)
+                        unfocusedContainerColor = colorResource(R.color.relleno),
+
+                        focusedTextColor = colorResource(R.color.textos),
+                        unfocusedTextColor = colorResource(R.color.textos),
                     )
                 )
 
@@ -108,7 +111,10 @@ fun InicioSesionScreen() {
                         focusedBorderColor = colorResource(R.color.trazo_tarjeta),
                         unfocusedBorderColor = colorResource(R.color.trazo_tarjeta),
                         focusedContainerColor = colorResource(R.color.relleno),
-                        unfocusedContainerColor = colorResource(R.color.relleno)
+                        unfocusedContainerColor = colorResource(R.color.relleno),
+
+                        focusedTextColor = colorResource(R.color.textos),
+                        unfocusedTextColor = colorResource(R.color.textos),
                     )
                 )
                 // fin campos correo y contraseña
