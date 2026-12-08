@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.appmov.compupapus.R
 import com.appmov.compupapus.data.Producto
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Image
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -31,12 +32,16 @@ import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
 fun TarjetaProducto(
-    producto: Producto
+    producto: Producto,
+    onClick: () -> Unit = {},
+    onAddToCart: () -> Unit = {}
 ){
     Card(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
             .height(290.dp)
-            .padding(4.dp),
+            .padding(4.dp)
+            .clickable(onClick = onClick),
         shape = RoundedCornerShape(10.dp),
         colors = CardDefaults.cardColors(
             containerColor = colorResource(R.color.relleno),
@@ -57,8 +62,13 @@ fun TarjetaProducto(
             val context = LocalContext.current
 
             val imageRes = remember(producto.imagen) {
-                context.resources.getIdentifier(
+                val resId = context.resources.getIdentifier(
                     producto.imagen,
+                    "drawable",
+                    context.packageName
+                )
+                if (resId != 0) resId else context.resources.getIdentifier(
+                    "rtx3050",
                     "drawable",
                     context.packageName
                 )
@@ -97,7 +107,7 @@ fun TarjetaProducto(
             Spacer(modifier = Modifier.height(10.dp))
 
             Button(
-                onClick = {},
+                onClick = onAddToCart,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 10.dp),

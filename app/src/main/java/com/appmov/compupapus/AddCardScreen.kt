@@ -33,7 +33,7 @@ fun AddCardScreen(onSave: (String, String) -> Unit) {
         Text("La información se usa solo para esta demostración.", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp, bottom = 14.dp))
         Card(colors = CardDefaults.cardColors(containerColor = Panel2), shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, Border)) {
             Column(Modifier.fillMaxWidth().padding(17.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text("JARED", color = Cyan, fontWeight = FontWeight.Bold, letterSpacing = 2.sp); Icon(Icons.Default.CreditCard, null, tint = Cyan) }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { Icon(Icons.Default.CreditCard, null, tint = Cyan) }
                 Spacer(Modifier.height(25.dp))
                 Text(if (formatted.isBlank()) "••••  ••••  ••••  ••••" else formatted, color = White, fontSize = 19.sp, letterSpacing = 1.sp)
                 Spacer(Modifier.height(17.dp))

@@ -18,7 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun HomeScreen(onBook: () -> Unit, onShop: () -> Unit) {
+fun HomeScreen(onBook: () -> Unit, onShop: (String) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
         Spacer(Modifier.height(8.dp))
         Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
@@ -37,20 +37,20 @@ fun HomeScreen(onBook: () -> Unit, onShop: () -> Unit) {
             Triple("Laptop", "Diagnóstico y reparación", Icons.Default.Devices),
             Triple("Computadora", "Mantenimiento completo", Icons.Default.Monitor),
             Triple("Tablet", "Pantalla, batería y más", Icons.Default.TabletAndroid),
-            Triple("Celular", "Reparación especializada", Icons.Default.Smartphone)
+            Triple("Celular", "Reparación especializada", Icons.Default.Smartphone),
         )
         devices.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                row.forEach { (name, desc, icon) -> DeviceCard(name, desc, icon, onShop, Modifier.weight(1f)) }
+                row.forEach { (name, desc, icon) -> DeviceCard(name, desc, icon, { onShop(name) }, Modifier.weight(1f)) }
             }
             Spacer(Modifier.height(10.dp))
         }
         Spacer(Modifier.height(8.dp))
-        SectionHeading("Accesorios y soluciones", "Todo lo que tu equipo necesita")
+        SectionHeading("Componentes y soluciones", "Todo lo que tu equipo necesita")
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-            ServiceTile("Accesorios", "Cargadores y más", Icons.Default.PhoneAndroid, onShop, Modifier.weight(1f))
-            ServiceTile("Protección", "Cuida tus equipos", Icons.Default.Security, onShop, Modifier.weight(1f))
+            ServiceTile("Componentes", "Procesadores y más", Icons.Default.Memory, { onShop("Accesorios") }, Modifier.weight(1f))
+            ServiceTile("Protección", "Cuida tus equipos", Icons.Default.Security, { onShop("Protección") }, Modifier.weight(1f))
         }
         Spacer(Modifier.height(20.dp))
     }

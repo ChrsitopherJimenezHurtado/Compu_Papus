@@ -57,4 +57,9 @@ dependencies {
     //para el mapa
     implementation(libs.google.play.services.maps)
     implementation(libs.google.maps.compose)
+    //para inicio de sesion con Google y Credenciales
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services)
+    implementation(libs.google.id)
+    implementation(libs.google.play.services.auth)
 }

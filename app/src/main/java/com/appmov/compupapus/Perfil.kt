@@ -20,23 +20,27 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.appmov.compupapus.ui.theme.componentes.BarraInferior
 
 @Composable
-fun PerfilScreen() {
-    Scaffold(
-        topBar = {
-            ProfileTopBar()
-        },
-        bottomBar = {
-            BarraInferior()
-        }
-    ) { paddingValues ->
+fun PerfilScreen(
+    modifier: Modifier = Modifier,
+    nombreUsuario: String = "Jared Arredondo",
+    correoUsuario: String = "jared@correo.com",
+    onNavigateCitas: () -> Unit = {},
+    onNavigatePedidos: () -> Unit = {},
+    onNavigateReparaciones: () -> Unit = {},
+    onNavigatePagos: () -> Unit = {},
+    onLogoutClick: () -> Unit = {},
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colorResource(R.color.fondo))
+    ) {
+        ProfileTopBar()
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
-                .background(colorResource(R.color.fondo))
                 .padding(horizontal = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -63,7 +67,7 @@ fun PerfilScreen() {
 
             // Nombre Apellido
             Text(
-                text = "Nombre Apellido",
+                text = nombreUsuario,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = colorResource(R.color.textos)
@@ -73,28 +77,10 @@ fun PerfilScreen() {
 
             // Correo
             Text(
-                text = "correo@ejemplo.com",
+                text = correoUsuario,
                 fontSize = 14.sp,
                 color = colorResource(R.color.textos).copy(alpha = 0.7f)
             )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Boton Editar Información
-            Button(
-                onClick = {},
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = colorResource(R.color.boton_relleno)
-                ),
-                shape = RoundedCornerShape(50.dp),
-                modifier = Modifier.height(40.dp)
-            ) {
-                Text(
-                    text = "Editar Información",
-                    fontSize = 14.sp,
-                    color = colorResource(R.color.textos)
-                )
-            }
 
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -131,25 +117,25 @@ fun PerfilScreen() {
                         icon = Icons.Default.CalendarMonth,
                         title = "Historial de citas",
                         subtitle = "Tus servicios de mantenimiento",
-                        onClick = {}
+                        onClick = onNavigateCitas
                     )
                     PerfilMenuItem(
                         icon = Icons.Default.ShoppingBag,
                         title = "Mis pedidos / Rastrear pedido",
                         subtitle = "Sigue tus compras en tiempo real",
-                        onClick = {}
+                        onClick = onNavigatePedidos
                     )
                     PerfilMenuItem(
                         icon = Icons.Default.Computer,
                         title = "Equipos registrados",
                         subtitle = "Todo sobre tus equipos",
-                        onClick = {}
+                        onClick = onNavigateReparaciones
                     )
                     PerfilMenuItem(
                         icon = Icons.Default.CreditCard,
                         title = "Métodos de pago",
                         subtitle = "Administra tus tarjetas",
-                        onClick = {}
+                        onClick = onNavigatePagos
                     )
                 }
             }
@@ -158,7 +144,7 @@ fun PerfilScreen() {
 
             // Cerrar Sesión Button
             OutlinedButton(
-                onClick = {},
+                onClick = onLogoutClick,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),

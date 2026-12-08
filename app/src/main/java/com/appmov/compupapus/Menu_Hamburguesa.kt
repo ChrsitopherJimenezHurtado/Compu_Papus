@@ -27,15 +27,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.appmov.compupapus.ui.theme.CompuPapusTheme
-import com.appmov.compupapus.ui.theme.componentes.BarraInferior
-import com.appmov.compupapus.ui.theme.componentes.BarraSuperior
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-/**
- * Menú Hamburguesa mejorado con ModalNavigationDrawer de Material 3,
- * diseño moderno en modo oscuro con acentos cian y tarjetas estilizadas.
- */
 @Composable
 fun MenuHamburguesaDrawer(
     drawerState: DrawerState = rememberDrawerState(initialValue = DrawerValue.Closed),
@@ -45,6 +39,7 @@ fun MenuHamburguesaDrawer(
 ) {
     ModalNavigationDrawer(
         drawerState = drawerState,
+        scrimColor = Color.Black.copy(alpha = 0.7f),
         drawerContent = {
             ModalDrawerSheet(
                 drawerContainerColor = colorResource(R.color.fondo),
@@ -52,9 +47,6 @@ fun MenuHamburguesaDrawer(
                 modifier = Modifier.width(320.dp)
             ) {
                 MenuHamburguesaContent(
-                    onClose = {
-                        coroutineScope.launch { drawerState.close() }
-                    },
                     onItemClick = { route ->
                         coroutineScope.launch { drawerState.close() }
                         onNavigate(route)
@@ -68,79 +60,69 @@ fun MenuHamburguesaDrawer(
 }
 
 @Composable
-fun MenuHamburguesaScreen() {
+fun MenuHamburguesaScreen(modifier: Modifier = Modifier, onNavigate: (String) -> Unit = {}) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Open)
     val coroutineScope = rememberCoroutineScope()
 
     MenuHamburguesaDrawer(
         drawerState = drawerState,
         coroutineScope = coroutineScope,
-        onNavigate = {}
+        onNavigate = onNavigate
     ) {
-        Scaffold(
-            topBar = {
-                BarraSuperior()
-            },
-            bottomBar = {
-                BarraInferior()
-            }
-        ) { paddingValues ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .background(colorResource(R.color.fondo)),
-                contentAlignment = Alignment.Center
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .background(colorResource(R.color.fondo)),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(24.dp)
             ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.padding(24.dp)
+                Box(
+                    modifier = Modifier
+                        .size(72.dp)
+                        .clip(CircleShape)
+                        .background(colorResource(R.color.boton_relleno).copy(alpha = 0.5f))
+                        .border(2.dp, colorResource(R.color.titulos), CircleShape),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(72.dp)
-                            .clip(CircleShape)
-                            .background(colorResource(R.color.boton_relleno).copy(alpha = 0.5f))
-                            .border(2.dp, colorResource(R.color.titulos), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Menu,
-                            contentDescription = "Menú",
-                            tint = colorResource(R.color.titulos),
-                            modifier = Modifier.size(36.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Icon(
+                        imageVector = Icons.Default.Menu,
+                        contentDescription = "Menú",
+                        tint = colorResource(R.color.titulos),
+                        modifier = Modifier.size(36.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = "Menú Hamburguesa Activo",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = colorResource(R.color.textos)
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Desliza desde el borde izquierdo o pulsa el botón superior para abrir el menú de navegación.",
+                    fontSize = 14.sp,
+                    color = colorResource(R.color.textos).copy(alpha = 0.7f),
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+                Button(
+                    onClick = {
+                        coroutineScope.launch { drawerState.open() }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colorResource(R.color.titulos)
+                    ),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
                     Text(
-                        text = "Menú Hamburguesa Activo",
-                        fontSize = 20.sp,
+                        text = "Abrir Menú Lateral",
                         fontWeight = FontWeight.Bold,
-                        color = colorResource(R.color.textos)
+                        color = Color(0xFF080C16)
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "Desliza desde el borde izquierdo o pulsa el botón superior para abrir el menú de navegación.",
-                        fontSize = 14.sp,
-                        color = colorResource(R.color.textos).copy(alpha = 0.7f),
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Button(
-                        onClick = {
-                            coroutineScope.launch { drawerState.open() }
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = colorResource(R.color.titulos)
-                        ),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text(
-                            text = "Abrir Menú Lateral",
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF080C16)
-                        )
-                    }
                 }
             }
         }
@@ -149,7 +131,6 @@ fun MenuHamburguesaScreen() {
 
 @Composable
 fun MenuHamburguesaContent(
-    onClose: () -> Unit = {},
     onItemClick: (String) -> Unit = {}
 ) {
     Column(
@@ -159,7 +140,7 @@ fun MenuHamburguesaContent(
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
-        // Header: Logo, Título, Estado y botón Cerrar
+        // Header: Logo, Título, Estado
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -218,21 +199,6 @@ fun MenuHamburguesaContent(
                     }
                 }
             }
-
-            IconButton(
-                onClick = onClose,
-                modifier = Modifier
-                    .size(36.dp)
-                    .background(colorResource(R.color.relleno), CircleShape)
-                    .border(1.dp, colorResource(R.color.trazo_tarjeta), CircleShape)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Close,
-                    contentDescription = "Cerrar",
-                    tint = colorResource(R.color.textos),
-                    modifier = Modifier.size(18.dp)
-                )
-            }
         }
 
         Spacer(modifier = Modifier.height(18.dp))
@@ -256,77 +222,32 @@ fun MenuHamburguesaContent(
         MenuItemRow(
             icon = Icons.Default.Build,
             title = "Solicitar mantenimiento",
-            isSelected = true,
+            isSelected = false,
             onClick = { onItemClick("mantenimiento") }
         )
         MenuItemRow(
             icon = Icons.Default.CalendarMonth,
             title = "Mis Citas Técnicas",
-            badgeText = "1",
             onClick = { onItemClick("citas") }
         )
         MenuItemRow(
             icon = Icons.Default.Computer,
             title = "Equipos en reparación",
-            badgeText = "2",
             onClick = { onItemClick("equipos") }
         )
-        MenuItemRow(
-            icon = Icons.Default.Description,
-            title = "Cotizaciones y tarifas",
-            onClick = { onItemClick("cotizaciones") }
-        )
 
         Spacer(modifier = Modifier.height(16.dp))
         HorizontalDivider(color = colorResource(R.color.trazo_tarjeta), thickness = 1.dp)
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Sección: Filtrar por Estado
-        MenuSectionHeader(title = "ESTADOS DE SERVICIO")
-        Spacer(modifier = Modifier.height(8.dp))
-
-        MenuItemRow(
-            icon = Icons.Default.Schedule,
-            title = "En diagnóstico",
-            badgeText = "3",
-            onClick = { onItemClick("diagnostico") }
-        )
-        MenuItemRow(
-            icon = Icons.Default.BuildCircle,
-            title = "En reparación",
-            badgeText = "1",
-            onClick = { onItemClick("reparacion") }
-        )
-        MenuItemRow(
-            icon = Icons.Default.CheckCircle,
-            title = "Listos para entrega",
-            badgeText = "5",
-            onClick = { onItemClick("listos") }
-        )
-        MenuItemRow(
-            icon = Icons.Default.VerifiedUser,
-            title = "Garantías y soporte",
-            badgeText = "0",
-            onClick = { onItemClick("garantias") }
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-        HorizontalDivider(color = colorResource(R.color.trazo_tarjeta), thickness = 1.dp)
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Sección: Cuenta y Configuración
-        MenuSectionHeader(title = "CUENTA Y AJUSTES")
+        // Sección: Cuenta
+        MenuSectionHeader(title = "CUENTA")
         Spacer(modifier = Modifier.height(8.dp))
 
         MenuItemRow(
             icon = Icons.Default.AccountBox,
             title = "Mi perfil de usuario",
             onClick = { onItemClick("perfil") }
-        )
-        MenuItemRow(
-            icon = Icons.Default.Settings,
-            title = "Configuración",
-            onClick = { onItemClick("configuracion") }
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -507,7 +428,6 @@ fun MenuItemRow(
     }
 }
 
-// Preview de pantalla y menú
 @Preview(showBackground = true)
 @Composable
 fun PreviewMenuHamburguesaScreen() {

@@ -11,13 +11,17 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
@@ -39,6 +43,8 @@ fun AppTextField(
 ) {
     var internalValue by remember { mutableStateOf("") }
     val fieldValue = value ?: internalValue
+    var passwordVisible by remember { mutableStateOf(false) }
+
     Column(Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
         Text(
             label,
@@ -51,9 +57,20 @@ fun AppTextField(
             modifier = Modifier.fillMaxWidth().height(54.dp),
             placeholder = { Text(placeholder, color = Muted, fontSize = 12.sp) },
             singleLine = true,
-            visualTransformation = if (secure) PasswordVisualTransformation() else VisualTransformation.None,
+            visualTransformation = if (secure && !passwordVisible) PasswordVisualTransformation() else VisualTransformation.None,
             keyboardOptions = KeyboardOptions(keyboardType = keyboard),
             shape = RoundedCornerShape(12.dp),
+            trailingIcon = {
+                if (secure) {
+                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        Icon(
+                            imageVector = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                            contentDescription = if (passwordVisible) "Ocultar contraseña" else "Ver contraseña",
+                            tint = Muted
+                        )
+                    }
+                }
+            },
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Cyan, unfocusedBorderColor = Border,
                 focusedContainerColor = Panel, unfocusedContainerColor = Panel,

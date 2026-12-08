@@ -1,11 +1,15 @@
 package com.appmov.compupapus.ui.theme.componentes
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
@@ -22,28 +26,47 @@ import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
+import com.appmov.compupapus.MainActivity
 import com.appmov.compupapus.R
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 
 
 @Composable
-fun BarraSuperior() {
+fun BarraSuperior(
+    showSearch: Boolean = true,
+    onMenuClick: (() -> Unit)? = null,
+    onCartClick: (() -> Unit)? = null,
+    onSearch: ((String) -> Unit)? = null
+) {
+    val context = LocalContext.current
     var busqueda by remember { mutableStateOf("") }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                colorResource(R.color.fondo)
+                colorResource(R.color.fondo),
             )
             .padding(8.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        // boton del menu
+        // boton del menu (3 rayitas) -> Lleva a Menu_Hamburguesa
         IconButton(
-            // programar accion
-            onClick = { }
+            onClick = {
+                if (onMenuClick != null) {
+                    onMenuClick()
+                } else {
+                    val intent = Intent(context, MainActivity::class.java).apply {
+                        putExtra("TARGET_SCREEN", "MENU")
+                        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    }
+                    context.startActivity(intent)
+                }
+            }
         ) {
             Icon(
                 imageVector = Icons.Default.Menu,
@@ -53,43 +76,87 @@ fun BarraSuperior() {
                     .size(30.dp)
             )
         }
-        // campo de busquea
-        OutlinedTextField(
-            value = busqueda,
-            onValueChange = { busqueda = it },
-            modifier = Modifier.weight(1f)
-                .padding(start = 10.dp, end = 10.dp),
-            shape = RoundedCornerShape(20.dp),
-            // texto para usuarios
-            placeholder = {
-                Text("Buscar producto...")
-                colorResource(R.color.textos)
-            },
-            // para el color del campo
-            singleLine = true,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = colorResource(R.color.iconos),
-                unfocusedBorderColor = colorResource(R.color.iconos)
-            ),
-            //icono de buscar
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = "Buscar"
-                )
-            }
-        )
-        // boton de carrito
+        // campo de busqueda
+        if (showSearch) {
+            OutlinedTextField(
+                value = busqueda,
+                onValueChange = { busqueda = it },
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 10.dp, end = 10.dp)
+                    .onFocusChanged { focusState ->
+                        if (focusState.isFocused) {
+                            busqueda = ""
+                        }
+                    },
+                shape = RoundedCornerShape(20.dp),
+                placeholder = {
+                    Text("Buscar producto...", color = colorResource(R.color.textos))
+                },
+                singleLine = true,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = colorResource(R.color.iconos),
+                    unfocusedBorderColor = colorResource(R.color.iconos)
+                ),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(
+                    onSearch = {
+                        if (onSearch != null) {
+                            onSearch(busqueda)
+                        } else {
+                            val intent = Intent(context, MainActivity::class.java).apply {
+                                putExtra("TARGET_SCREEN", "TIENDA")
+                                putExtra("SEARCH_QUERY", busqueda)
+                                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                            }
+                            context.startActivity(intent)
+                        }
+                    }
+                ),
+                leadingIcon = {
+                    IconButton(
+                        onClick = {
+                            if (onSearch != null) {
+                                onSearch(busqueda)
+                            } else {
+                                val intent = Intent(context, MainActivity::class.java).apply {
+                                    putExtra("TARGET_SCREEN", "TIENDA")
+                                    putExtra("SEARCH_QUERY", busqueda)
+                                    flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                                }
+                                context.startActivity(intent)
+                            }
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = "Buscar"
+                        )
+                    }
+                }
+            )
+        } else {
+            Spacer(modifier = Modifier.weight(1f))
+        }
+        // boton de carrito -> Lleva a Carrito
         IconButton(
-            // programar la accion
-            onClick = { }
+            onClick = {
+                if (onCartClick != null) {
+                    onCartClick()
+                } else {
+                    val intent = Intent(context, MainActivity::class.java).apply {
+                        putExtra("TARGET_SCREEN", "CARRITO")
+                        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    }
+                    context.startActivity(intent)
+                }
+            }
         ) {
             Icon(
                 imageVector = Icons.Default.ShoppingCart,
                 contentDescription = "Carrito",
                 tint = colorResource(R.color.iconos),
-                modifier = Modifier
-                    .size(30.dp)
+                modifier = Modifier.size(30.dp)
             )
         }
     }

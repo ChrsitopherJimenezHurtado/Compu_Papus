@@ -1,239 +1,137 @@
 package com.appmov.compupapus
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.appmov.compupapus.ui.theme.componentes.BarraInferior
-import com.appmov.compupapus.ui.theme.componentes.BarraSuperior
-
+import com.appmov.compupapus.data.User
+import com.appmov.compupapus.data.UserRepository
 
 @Composable
-fun InicioSesionScreen() {
+fun InicioSesionScreen(
+    modifier: Modifier = Modifier,
+    onLoginSuccess: (User) -> Unit = {},
+    onSocialLogin: (String) -> Unit = {},
+    onRegisterClick: () -> Unit = {},
+) {
     var correo by remember { mutableStateOf("") }
     var contrasena by remember { mutableStateOf("") }
-    Scaffold(
-        topBar = {
-            BarraSuperior()
-        },
-        bottomBar = {
-            BarraInferior()
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .background(colorResource(R.color.fondo))
-            , horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // Titulo
-            Text(
-                modifier = Modifier.padding(top = 40.dp),
-                text = "INICIO DE SESIÓN",
-                fontSize = 35.sp,
-                color = colorResource(R.color.titulos)
-            )
-            // Columna campos
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 35.dp, top = 35.dp, end = 35.dp)
-            ) {
-                // Campo de correo electrónico
-                Text(
-                    text = "Correo Electrónico",
-                    fontSize = 20.sp,
-                    color = colorResource(R.color.textos)
-                )
-                Spacer(modifier = Modifier.height(30.dp))
-                OutlinedTextField(
-                    value = correo,
-                    onValueChange = { correo = it },
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = colorResource(R.color.trazo_tarjeta),
-                        unfocusedBorderColor = colorResource(R.color.trazo_tarjeta),
-                        focusedContainerColor = colorResource(R.color.relleno),
-                        unfocusedContainerColor = colorResource(R.color.relleno),
+    var loginError by remember { mutableStateOf("") }
+    val context = LocalContext.current
 
-                        focusedTextColor = colorResource(R.color.textos),
-                        unfocusedTextColor = colorResource(R.color.textos),
-                    )
-                )
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 22.dp),
+    ) {
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = "Iniciar Sesión",
+            color = Cyan,
+            fontSize = 27.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp, bottom = 5.dp),
+        )
+        Text(
+            text = "Ingresa tus datos para continuar",
+            color = Muted,
+            fontSize = 13.sp,
+            modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 20.dp),
+        )
 
-                Spacer(modifier = Modifier.height(25.dp))
+        AppTextField(
+            label = "Correo electrónico",
+            placeholder = "nombre@correo.com",
+            value = correo,
+            onValueChange = { correo = it },
+            keyboard = KeyboardType.Email,
+        )
 
-                // Campo de contraseña
-                Text(
-                    text = "Contraseña",
-                    fontSize = 20.sp,
-                    color = colorResource(R.color.textos)
-                )
-                Spacer(modifier = Modifier.height(30.dp))
-                OutlinedTextField(
-                    value = contrasena,
-                    onValueChange = { contrasena = it },
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = colorResource(R.color.trazo_tarjeta),
-                        unfocusedBorderColor = colorResource(R.color.trazo_tarjeta),
-                        focusedContainerColor = colorResource(R.color.relleno),
-                        unfocusedContainerColor = colorResource(R.color.relleno),
+        AppTextField(
+            label = "Contraseña",
+            placeholder = "••••••••",
+            value = contrasena,
+            onValueChange = { contrasena = it },
+            secure = true,
+        )
 
-                        focusedTextColor = colorResource(R.color.textos),
-                        unfocusedTextColor = colorResource(R.color.textos),
-                    )
-                )
-                // fin campos correo y contraseña
+        Spacer(Modifier.height(10.dp))
 
-                // columna boton, redes y boton registro
-                Column(
-                    modifier = Modifier
-                        .padding(top = 30.dp)
-                        .fillMaxWidth(),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Button(
-                        onClick = {},
-                        modifier = Modifier.width(250.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.boton_relleno))
-                    ) {
-                        Text(
-                            text = "INICIAR SESIÓN",
-                            fontSize = 20.sp
-                        )
-                    }
-                    // Separador vertical
-                    HorizontalDivider(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .align(Alignment.CenterHorizontally)
-                            .padding(vertical = 25.dp),
-                        thickness = 2.dp,
-                        color = colorResource(R.color.trazo_tarjeta)
-                    )
-
-                    Row(
-                        modifier = Modifier
-                            .padding(top = 10.dp, start = 20.dp, end = 20.dp)
-                            .fillMaxWidth()
-                            .height(70.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        IconButton(
-                            // programar accion
-                            onClick = { },
-                            modifier = Modifier.size(70.dp)
-                                .border(
-                                    1.dp,
-                                    colorResource(R.color.titulos),
-                                    CircleShape
-                                )
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.facebook_176_svgrepo_com),
-                                contentDescription = "Facebook",
-                                tint = colorResource(R.color.titulos),
-                                modifier = Modifier
-                                    .size(45.dp)
-                            )
-                        }
-
-                        IconButton(
-                            // programar accion
-                            onClick = { },
-                            modifier = Modifier.size(70.dp)
-                                .border(
-                                    1.dp,
-                                    colorResource(R.color.titulos),
-                                    CircleShape
-                                )
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.instagram_svgrepo_com),
-                                contentDescription = "Instagram",
-                                tint = colorResource(R.color.titulos),
-                                modifier = Modifier
-                                    .size(45.dp)
-                            )
-                        }
-
-                        IconButton(
-                            // programar accion
-                            onClick = { },
-                            modifier = Modifier.size(70.dp)
-                                .border(
-                                    1.dp,
-                                    colorResource(R.color.titulos),
-                                    CircleShape
-                                )
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.x_twitter_brands_solid_full),
-                                contentDescription = "X (Twitter)",
-                                tint = colorResource(R.color.titulos),
-                                modifier = Modifier
-                                    .size(45.dp)
-                            )
-                        }
-                    }
-
-                    Button(
-                        onClick = {},
-                        modifier = Modifier.width(200.dp)
-                            .padding(top = 25.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = colorResource(R.color.boton_relleno))
-                    ) {
-                        Text(
-                            text = "REGISTRARSE",
-                            fontSize = 20.sp
-                        )
-                    }
-
-                    // Fin columna boton, redes y boton registro
+        PrimaryButton(
+            text = "Iniciar Sesión",
+            onClick = {
+                val result = UserRepository.loginUser(correo, contrasena)
+                if (result.isSuccess) {
+                    onLoginSuccess(result.getOrThrow())
+                } else {
+                    loginError = result.exceptionOrNull()?.message ?: "Correo o contraseña incorrectos"
                 }
-            }
+            },
+        )
+
+        if (loginError.isNotBlank()) {
+            Text(
+                text = loginError,
+                color = Color(0xFFFF5252),
+                fontSize = 12.sp,
+                modifier = Modifier.padding(top = 8.dp)
+            )
         }
+
+        Spacer(Modifier.height(20.dp))
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            HorizontalDivider(Modifier.weight(1f), color = Border)
+            Text("  O entra con  ", color = Muted, fontSize = 12.sp)
+            HorizontalDivider(Modifier.weight(1f), color = Border)
+        }
+
+        Spacer(Modifier.height(16.dp))
+
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+            SocialButton("f", Color(0xFF1877F2), onClick = { SocialAuthManager.signInWithFacebook(context, onSocialLogin) })
+            Spacer(Modifier.width(18.dp))
+            SocialButton("G", Color(0xFFF4B400), onClick = { SocialAuthManager.signInWithGoogle(context, onSocialLogin) })
+            Spacer(Modifier.width(18.dp))
+            SocialButton("𝕏", White, onClick = { SocialAuthManager.signInWithX(context, onSocialLogin) })
+        }
+
+        Spacer(Modifier.height(28.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("¿No tienes cuenta? ", color = Muted, fontSize = 13.sp)
+            Text(
+                text = "Regístrate aquí",
+                color = Cyan,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.clickable { onRegisterClick() },
+            )
+        }
+
+        Spacer(Modifier.height(22.dp))
     }
 }
 
-@Preview (showBackground = true)
+@Preview(showBackground = true)
 @Composable
-fun PreviewInicioSesion(){
+fun PreviewInicioSesion() {
     InicioSesionScreen()
 }

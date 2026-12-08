@@ -23,23 +23,51 @@ fun CheckoutScreen(
     selectedPickup: String,
     onPickup: (String) -> Unit,
     onAddCard: () -> Unit,
-    onContinue: () -> Unit
+    onContinue: () -> Unit,
+    items: List<CartItemData> = emptyList(),
+    selectedDevice: String = "Laptop",
+    isCartCheckout: Boolean = false
 ) {
+    val diagnosisPrice = when (selectedDevice) {
+        "Computadora" -> 599.00
+        "Tablet" -> 399.00
+        "Celular" -> 349.00
+        "Accesorios", "Protección" -> 299.00
+        else -> 499.00 // Laptop
+    }
+
+    val subtotal = if (isCartCheckout) items.sumOf { it.price * it.quantity } else diagnosisPrice
+    val shippingCost = if (selectedPickup.contains("domicilio", ignoreCase = true) || selectedPickup.contains("recolección", ignoreCase = true)) 249.00 else 0.0
+    val total = subtotal + shippingCost
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
         Text("Revisa tu pedido", color = Cyan, fontSize = 21.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 5.dp, bottom = 12.dp))
         SectionCard("Detalle de compra") {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Devices, contentDescription = null, tint = Cyan, modifier = Modifier.size(37.dp))
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) { Text("Servicio técnico", color = White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp); Text("Diagnóstico + reparación", color = Muted, fontSize = 11.sp) }
-                Text("$3,499.00", color = White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+            if (isCartCheckout && items.isNotEmpty()) {
+                items.forEach { item ->
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            Text(item.title, color = White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1)
+                            Text("Cantidad: ${item.quantity}", color = Muted, fontSize = 11.sp)
+                        }
+                        Text("$%,.2f".format(item.price * item.quantity), color = White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                    }
+                }
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Devices, contentDescription = null, tint = Cyan, modifier = Modifier.size(37.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Diagnóstico y reparación: $selectedDevice", color = White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        Text("Servicio técnico especializado", color = Muted, fontSize = 11.sp)
+                    }
+                    Text("$%,.2f".format(diagnosisPrice), color = White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                }
             }
-            Spacer(Modifier.height(8.dp)); HorizontalDivider(color = Border); Spacer(Modifier.height(8.dp))
-            Text("Protector y accesorios", color = Muted, fontSize = 11.sp)
         }
         Spacer(Modifier.height(12.dp))
         SectionCard("Entrega o recolección") {
-            SelectableRow("Envío a domicilio", "Recíbelo en tu dirección · $249.00", selectedPickup == "Envío a domicilio") { onPickup("Envío a domicilio") }
+            SelectableRow("Recolección a domicilio", "Pasamos por tu equipo · $249.00", selectedPickup == "Recolección a domicilio") { onPickup("Recolección a domicilio") }
             SelectableRow("Recoger en sucursal", "Sin costo · listo en 2–3 días", selectedPickup == "Recoger en sucursal") { onPickup("Recoger en sucursal") }
         }
         Spacer(Modifier.height(12.dp))
@@ -50,10 +78,14 @@ fun CheckoutScreen(
             Text("＋ Añadir tarjeta", color = Cyan, fontSize = 12.sp, modifier = Modifier.clickable(onClick = onAddCard).padding(top = 10.dp))
         }
         Spacer(Modifier.height(12.dp))
-        SummaryCard()
+        SummaryCard(subtotal, shippingCost, total)
         Spacer(Modifier.height(14.dp))
         PrimaryButton("Continuar al pago", onContinue)
-        Text("Tus datos están protegidos durante el proceso.", color = Muted, fontSize = 10.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 9.dp, bottom = 14.dp))
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 16.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Default.Security, contentDescription = null, tint = Cyan, modifier = Modifier.size(14.dp))
+            Spacer(Modifier.width(5.dp))
+            Text("Pago protegido y encriptado", color = Muted, fontSize = 10.sp)
+        }
     }
 }
 
@@ -74,13 +106,11 @@ fun SelectableRow(title: String, subtitle: String, selected: Boolean, onClick: (
 }
 
 @Composable
-fun SummaryCard() {
+fun SummaryCard(subtotal: Double, shippingCost: Double, total: Double) {
     SectionCard("Resumen de compra") {
-        SummaryLineRow("Productos y servicio", "$3,499.00", false)
-        SummaryLineRow("Envío", "$249.00", false)
+        SummaryLineRow("Productos y servicio", "$%,.2f".format(subtotal), false)
+        SummaryLineRow("Envío / Recolección", if (shippingCost > 0) "$%,.2f".format(shippingCost) else "Gratis", false)
         HorizontalDivider(color = Border, modifier = Modifier.padding(vertical = 8.dp))
-        SummaryLineRow("Total", "$3,748.00", highlight = true)
+        SummaryLineRow("Total", "$%,.2f".format(total), highlight = true)
     }
 }
-
-

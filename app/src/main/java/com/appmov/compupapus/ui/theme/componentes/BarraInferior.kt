@@ -1,4 +1,5 @@
 package com.appmov.compupapus.ui.theme.componentes
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -17,28 +18,45 @@ import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.appmov.compupapus.MainActivity
 import com.appmov.compupapus.R
 
 
 @Composable
-fun BarraInferior(){
+fun BarraInferior(
+    onHomeClick: (() -> Unit)? = null,
+    onReparacionesClick: (() -> Unit)? = null,
+    onTiendaClick: (() -> Unit)? = null,
+    onCitasClick: (() -> Unit)? = null,
+    onCuentaClick: (() -> Unit)? = null
+){
+    val context = LocalContext.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                colorResource(R.color.fondo)
+                colorResource(R.color.fondo),
             )
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
+        horizontalArrangement = Arrangement.Center,
     ) {
-        // boton home
+        // boton home (casita)
         IconButton(
-            // programar accion
-            onClick = { }
+            onClick = {
+                if (onHomeClick != null) {
+                    onHomeClick()
+                } else {
+                    val intent = Intent(context, MainActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    }
+                    context.startActivity(intent)
+                }
+            }
         ) {
             Icon(
                 imageVector = Icons.Default.Home,
@@ -52,8 +70,17 @@ fun BarraInferior(){
         Spacer(modifier = Modifier.size(15.dp))
         // boton reparaciones
         IconButton(
-            // programar accion
-            onClick = { }
+            onClick = {
+                if (onReparacionesClick != null) {
+                    onReparacionesClick()
+                } else {
+                    val intent = Intent(context, MainActivity::class.java).apply {
+                        putExtra("TARGET_SCREEN", "REPARACIONES")
+                        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    }
+                    context.startActivity(intent)
+                }
+            }
         ) {
             Icon(
                 imageVector = Icons.Default.Build,
@@ -67,8 +94,17 @@ fun BarraInferior(){
         Spacer(modifier = Modifier.size(15.dp))
         // boton tienda
         IconButton(
-            // programar accion
-            onClick = { }
+            onClick = {
+                if (onTiendaClick != null) {
+                    onTiendaClick()
+                } else {
+                    val intent = Intent(context, MainActivity::class.java).apply {
+                        putExtra("TARGET_SCREEN", "TIENDA")
+                        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    }
+                    context.startActivity(intent)
+                }
+            }
         ) {
             Icon(
                 imageVector = Icons.Default.Storefront,
@@ -82,8 +118,17 @@ fun BarraInferior(){
         Spacer(modifier = Modifier.size(15.dp))
         // boton citas
         IconButton(
-            // programar accion
-            onClick = { }
+            onClick = {
+                if (onCitasClick != null) {
+                    onCitasClick()
+                } else {
+                    val intent = Intent(context, MainActivity::class.java).apply {
+                        putExtra("TARGET_SCREEN", "CITAS")
+                        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    }
+                    context.startActivity(intent)
+                }
+            }
         ) {
             Icon(
                 imageVector = Icons.Default.CalendarMonth,
@@ -96,8 +141,17 @@ fun BarraInferior(){
         Spacer(modifier = Modifier.size(15.dp))
         // boton cuenta
         IconButton(
-            // programar accion
-            onClick = { }
+            onClick = {
+                if (onCuentaClick != null) {
+                    onCuentaClick()
+                } else {
+                    val intent = Intent(context, MainActivity::class.java).apply {
+                        putExtra("TARGET_SCREEN", "CUENTA")
+                        flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    }
+                    context.startActivity(intent)
+                }
+            }
         ) {
             Icon(
                 imageVector = Icons.Default.AccountBox,

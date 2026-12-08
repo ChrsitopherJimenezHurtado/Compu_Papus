@@ -17,7 +17,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun PaymentScreen(method: String, card: String, onMethod: (String) -> Unit, onAddCard: () -> Unit, onFinish: () -> Unit) {
+fun PaymentScreen(
+    method: String,
+    card: String,
+    onMethod: (String) -> Unit,
+    onAddCard: () -> Unit,
+    onFinish: () -> Unit,
+    showSummaryAndPayButton: Boolean = true,
+    subtotal: Double = 3499.00,
+    shippingCost: Double = 249.00
+) {
+    val total = subtotal + shippingCost
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
         Text("Elige cómo quieres pagar", color = Cyan, fontWeight = FontWeight.Bold, fontSize = 22.sp, modifier = Modifier.padding(top = 7.dp, bottom = 5.dp))
         Text("Selecciona un método para completar tu compra.", color = Muted, fontSize = 12.sp, modifier = Modifier.padding(bottom = 14.dp))
@@ -31,19 +42,21 @@ fun PaymentScreen(method: String, card: String, onMethod: (String) -> Unit, onAd
         OutlinedButton(onClick = onAddCard, modifier = Modifier.fillMaxWidth().height(50.dp), border = BorderStroke(1.dp, Cyan), shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.outlinedButtonColors(contentColor = Cyan)) {
             Icon(Icons.Default.CreditCard, contentDescription = null); Spacer(Modifier.width(8.dp)); Text("Añadir una tarjeta nueva")
         }
-        Spacer(Modifier.height(12.dp))
-        SectionCard("Resumen de compra") {
-            SummaryLineRow("Productos y servicio", "$3,499.00", false)
-            SummaryLineRow("Envío", "$249.00", false)
-            HorizontalDivider(color = Border, modifier = Modifier.padding(vertical = 8.dp))
-            SummaryLineRow("Total a pagar", "$3,748.00", highlight = true)
+
+        if (showSummaryAndPayButton) {
+            Spacer(Modifier.height(12.dp))
+            SectionCard("Resumen de compra") {
+                SummaryLineRow("Productos y servicio", "$%,.2f".format(subtotal), false)
+                SummaryLineRow("Envío", if (shippingCost > 0) "$%,.2f".format(shippingCost) else "Gratis", false)
+                HorizontalDivider(color = Border, modifier = Modifier.padding(vertical = 8.dp))
+                SummaryLineRow("Total a pagar", "$%,.2f".format(total), highlight = true)
+            }
+            Spacer(Modifier.height(13.dp))
+            PrimaryButton("Pagar $%,.2f".format(total), onFinish)
         }
-        Spacer(Modifier.height(13.dp))
-        PrimaryButton("Pagar $3,748.00", onFinish)
+
         Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 16.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.Security, contentDescription = null, tint = Cyan, modifier = Modifier.size(14.dp)); Spacer(Modifier.width(5.dp)); Text("Pago protegido y encriptado", color = Muted, fontSize = 10.sp)
         }
     }
 }
-
-
